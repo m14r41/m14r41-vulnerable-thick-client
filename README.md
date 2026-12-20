@@ -40,6 +40,91 @@ Checksums: [checksums.sha256](https://github.com/m14r41/m14r41-vulnerable-thick-
 
 ----
 
+<details>
+<summary><b>Threat model &amp; architecture diagram</b> &mdash; click to expand</summary>
+
+<br/>
+
+> **Context.** MVTC is an intentionally vulnerable standalone Windows thick
+> client: a WPF app, a `LocalSystem` service, a localhost scoreboard, and
+> some native DLLs. Every box below is **deliberately** weakened for
+> training. The diagram shows what runs where, who holds which privileges,
+> and how an attacker on the same box reaches each piece.
+
+### Runtime architecture & trust boundaries
+
+```mermaid
+flowchart TB
+    subgraph User["Low-priv local user &nbsp;&middot;&nbsp; ATTACKER"]
+        PS["PowerShell / cmd.exe"]
+        DBG["WinDbg &middot; x64dbg &middot; ProcMon &middot; Fiddler"]
+    end
+
+    subgraph App["MVTC.exe &nbsp;&mdash;&nbsp; Medium IL (user process)"]
+        WPF["WPF UI<br/>LoginWindow &middot; ChallengesPanel &middot; CommsLab"]
+        Core["MVTC.Core<br/>FlagGenerator &middot; ProgressStore &middot; Rank"]
+        Score["ASP.NET Core Scoreboard<br/>127.0.0.1 only &middot; no auth<br/>/health&nbsp;/list&nbsp;/submit"]
+        AppH["AppHelper.dll<br/>IAT / search-order hijack target"]
+        Legacy["MVTC.LegacyModule.dll<br/>Stack BOF &middot; UaF &middot; Fmt-string &middot; Int-overflow"]
+    end
+
+    subgraph Sys["MVTCVaultSvc &nbsp;&mdash;&nbsp; LocalSystem (HIGH IL)"]
+        Svc["Service binary<br/>unquoted path &middot; weak ACLs &middot; HKLM writer"]
+    end
+
+    subgraph Store["Local storage"]
+        DB[("progress.db (SQLite)")]
+        Reg[("Registry: HKLM + HKCU\\...\\Run")]
+        Prog[("C:\\Program Files\\M14R41 Labs\\MVTC")]
+    end
+
+    PS -. "plant DLL" .-> AppH
+    PS -. "exploit" .-> Legacy
+    PS -. "forged HTTP" .-> Score
+    PS -. "privesc chain" .-> Svc
+    DBG -. "inspect memory" .-> Core
+    DBG -. "intercept" .-> Score
+
+    WPF --> Core
+    WPF -- "IPC (named pipe / TCP)" --> Svc
+    WPF -- "HTTP" --> Score
+    Core --> DB
+    Core --> Reg
+    Svc ==> Prog
+    Svc ==> Reg
+
+    style User stroke:#d33,stroke-width:2px,stroke-dasharray: 5 5
+    style App stroke:#c90,stroke-width:2px
+    style Sys stroke:#c33,stroke-width:3px
+    style Store stroke:#39c,stroke-width:1px
+```
+
+**Legend.** Solid arrows &mdash; normal control/data flow. Thick arrows (`==>`) &mdash; writes by the privileged service. Dotted arrows &mdash; attacker reach / tampering paths. Three trust zones (user / app / SYSTEM) are drawn as separate subgraphs; every attacker arrow crosses at least one boundary.
+
+### How each inventory bucket attacks the architecture
+
+| Inventory bucket (see below) | STRIDE | Primary target in diagram |
+|---|---|---|
+| Install / Service misconfigurations | **E**levation of privilege | `MVTCVaultSvc` &middot; Program Files &middot; Registry |
+| Logic privilege escalation | **E** | `MVTC.exe` &harr; `MVTCVaultSvc` IPC |
+| Process / runtime injection | **T**ampering | `MVTC.exe` memory &middot; `AppHelper.dll` search order |
+| Memory safety (native C++) | **T** / **D**oS | `MVTC.LegacyModule.dll` |
+| Secrets / memory | **I**nformation disclosure | `MVTC.exe` process &middot; `progress.db` |
+| File handling | **T** / **E** | Program Files &middot; `progress.db` &middot; workdir |
+| Input handling | **T** / **D**oS | WPF inputs &middot; parsers |
+| Comms / update tampering | **S**poofing / **T** | Scoreboard HTTP &middot; update channel |
+| Logic / misc | **R**epudiation / **T** | Flag mechanics &middot; rank ladder |
+| Realistic thick-client extras | *mixed* | whole surface |
+| Account & API | **S** / **I** | Scoreboard `/submit` &middot; login flow |
+
+### Safety
+
+Both the MSI and portable builds write only to local disk and listen only on `127.0.0.1`. Still: **install only in an isolated, disposable VM.** The service runs as `LocalSystem`, some challenges deliberately flip `HKLM` ACLs, and some weaken DEP/ASLR on the loaded native module. Do **not** install on a networked or production host.
+
+</details>
+
+---
+
 ## Challenge inventory (51 total · 4,800 points)
 
 ### Install / Service misconfigurations (9 · 790 pts)
