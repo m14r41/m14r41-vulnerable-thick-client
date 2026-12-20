@@ -135,6 +135,30 @@ Both the MSI and portable builds write only to local disk and listen only on `12
 
 </details>
 
+<details>
+<summary><b>Recent fixes &amp; changes</b> &mdash; click to expand</summary>
+
+<br/>
+
+Last 10 user-facing changes on this branch, newest first.
+
+| Date | Type | Change |
+|:---|:---|:---|
+| 2026-12-20 | **Improved** | README &mdash; Legend prose rewritten as an aligned two-column table under the threat model diagram |
+| 2026-12-20 | **Added** | README &mdash; collapsible Threat model &amp; architecture diagram section (Mermaid, three trust zones, STRIDE mapping) |
+| 2026-12-20 | **Fixed** | UI version strings still showed v1.7 &mdash; login page, top bar, Mission Control footer and AssemblyVersion now all `1.8.1` |
+| 2026-12-20 | **Fixed** | v1.8's shipped "installer" was actually a self-contained EXE &mdash; now proper MSIs, with **x86** variants added alongside x64 for every artifact |
+| 2026-10-31 | **Improved** | Shellcode-injection writeup &mdash; added mingw-w64 install command and worked examples |
+| 2026-10-29 | **Added** | Challenge #51 &mdash; remote shellcode injection writeup (fileless, msfvenom-based) |
+| 2026-10-29 | **Fixed** | Process-injection numbering (`#51` &rarr; `#20` as the eighth technique in the series) |
+| 2026-10-29 | **Improved** | Process-injection writeups rewritten in plain English, step-by-step with masked flags |
+| 2026-10-29 | **Added** | Process-injection writeups for challenges #13&ndash;#19 |
+| 2026-10-24 | **Improved** | README demo section formatting |
+
+For the full history, see the [commits page](https://github.com/m14r41/m14r41-vulnerable-thick-client/commits/main).
+
+</details>
+
 ---
 
 ## Challenge inventory (51 total · 4,800 points)

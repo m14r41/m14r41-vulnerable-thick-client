@@ -1,0 +1,63 @@
+name: Auto-PR from claude-updates
+
+# Whenever something is pushed to the `claude-updates` branch:
+#   - If no open PR from claude-updates -> main exists, open one.
+#   - If one already exists, GitHub already updates its diff on push; this
+#     workflow just posts a short comment pointing at the new commit so the
+#     PR timeline stays readable.
+#
+# Effect: no matter how many commits arrive on claude-updates before you
+# approve, they all live inside ONE PR. The branch tip is what gets merged
+# when you click "Squash and merge".
+
+on:
+  push:
+    branches:
+      - claude-updates
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ensure-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Open PR if missing, otherwise comment with the new tip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          sha="${GITHUB_SHA}"
+          short="${sha:0:7}"
+          subject=$(git log -1 --format='%s' "$sha")
+
+          existing=$(gh pr list \
+            --head claude-updates --base main --state open \
+            --json number -q '.[0].number' 2>/dev/null || true)
+
+          if [ -z "$existing" ]; then
+            gh pr create \
+              --head claude-updates \
+              --base main \
+              --title "Pending updates on claude-updates" \
+              --body "$(cat <<EOF
+          This PR tracks every change pushed to \`claude-updates\`. New pushes
+          update this same PR rather than opening a new one, so the branch tip
+          is what gets merged on approval.
+
+          **How to approve:** review the file diff, then use **Squash and merge**
+          so the whole stack lands on \`main\` as one commit authored by you.
+
+          Latest push: \`$short\` &mdash; $subject
+          EOF
+          )"
+            echo "opened PR for claude-updates -> main"
+          else
+            gh pr comment "$existing" --body "Updated to \`$short\` &mdash; $subject"
+            echo "updated PR #$existing (new tip $short)"
+          fi
