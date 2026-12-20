@@ -99,7 +99,19 @@ flowchart TB
     style Store stroke:#39c,stroke-width:1px
 ```
 
-**Legend.** Solid arrows &mdash; normal control/data flow. Thick arrows (`==>`) &mdash; writes by the privileged service. Dotted arrows &mdash; attacker reach / tampering paths. Three trust zones (user / app / SYSTEM) are drawn as separate subgraphs; every attacker arrow crosses at least one boundary.
+**Legend.**
+
+| Element | What it means |
+|:---|:---|
+| `-->` &nbsp; solid arrow | Normal control / data flow |
+| `==>` &nbsp; thick arrow | Writes by the privileged service (`MVTCVaultSvc`, LocalSystem) |
+| `-. ... .->` &nbsp; dotted arrow | Attacker reach / tampering path |
+| Dashed red box | Trust zone &mdash; low-priv local user (ATTACKER) |
+| Yellow-bordered box | Trust zone &mdash; `MVTC.exe` (Medium IL, user process) |
+| Thick red-bordered box | Trust zone &mdash; `MVTCVaultSvc` (LocalSystem, HIGH IL) |
+| Blue-bordered box | Local storage &mdash; disk + registry |
+
+Every attacker arrow crosses at least one trust-zone boundary.
 
 ### How each inventory bucket attacks the architecture
 
