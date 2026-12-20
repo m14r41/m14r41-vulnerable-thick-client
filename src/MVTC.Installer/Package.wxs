@@ -1,32 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  MVTC-Setup.msi - intentionally insecure installer, with a full WixUI wizard
-  and a .NET 10 Desktop Runtime prerequisite check.
+  MVTC-Setup-{x86|x64}.msi - intentionally insecure installer, arch-parameterized.
+  Build with:
+    wix build Package.wxs -arch x64 -o ...\MVTC-Setup-x64.msi -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
+    wix build Package.wxs -arch x86 -o ...\MVTC-Setup-x86.msi -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
+
+  Payload location is picked from the arch; scripts\build.ps1 publishes into
+  build\payload-x64\ and build\payload-x86\ before invoking wix.
 
   Author: Madhurendra Kumar (M14R41) · M14R41 Labs · © 2026
-
-  Build:
-    wix build Package.wxs ^
-        -ext WixToolset.UI.wixext ^
-        -ext WixToolset.Util.wixext ^
-        -ext WixToolset.NetFx.wixext ^
-        -o build\installer\MVTC-Setup.msi
 -->
+<?define ProductName   = "M14R41 Vulnerable Thick Client (MVTC)" ?>
+<?define Manufacturer  = "M14R41 Labs (Madhurendra Kumar)" ?>
+<?define ProductVersion = "1.8.1.0" ?>
+
+<?if $(sys.BUILDARCH) = "x64" ?>
+  <?define PayloadDir    = "..\..\build\payload-x64" ?>
+  <?define PFFolder      = "ProgramFiles64Folder" ?>
+  <?define UpgradeCodeId = "A1A1A1A1-FEED-FACE-BEEF-000000001064" ?>
+  <?define OsCondition   = "VersionNT64 &gt;= 603" ?>
+  <?define ArchSuffix    = "x64" ?>
+<?elseif $(sys.BUILDARCH) = "x86" ?>
+  <?define PayloadDir    = "..\..\build\payload-x86" ?>
+  <?define PFFolder      = "ProgramFilesFolder" ?>
+  <?define UpgradeCodeId = "A1A1A1A1-FEED-FACE-BEEF-000000001086" ?>
+  <?define OsCondition   = "VersionNT &gt;= 603" ?>
+  <?define ArchSuffix    = "x86" ?>
+<?else ?>
+  <?error Unsupported BUILDARCH $(sys.BUILDARCH). Pass -arch x86 or -arch x64. ?>
+<?endif ?>
+
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
-     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
 
-  <Package Name="M14R41 Vulnerable Thick Client (MVTC)"
-           Manufacturer="M14R41 Labs (Madhurendra Kumar)"
-           Version="1.7.3.0"
-           UpgradeCode="A1A1A1A1-FEED-FACE-BEEF-000000000001"
+  <Package Name="$(ProductName)"
+           Manufacturer="$(Manufacturer)"
+           Version="$(ProductVersion)"
+           UpgradeCode="$(UpgradeCodeId)"
            Scope="perMachine"
            Codepage="65001"
            Compressed="yes">
 
-    <SummaryInformation Description="MVTC - M14R41 Vulnerable Thick Client (CTF lab, isolated-VM only)"
-                        Manufacturer="M14R41 Labs (Madhurendra Kumar)" />
+    <SummaryInformation Description="$(ProductName) - CTF lab, isolated-VM only [$(ArchSuffix)]"
+                        Manufacturer="$(Manufacturer)" />
 
     <MajorUpgrade AllowDowngrades="yes" />
     <MediaTemplate EmbedCab="yes" />
@@ -35,62 +52,17 @@
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="LICENSE.rtf" />
     <Icon Id="MVTCIcon.ico" SourceFile="..\..\assets\mvtc.ico" />
-    <Property Id="ARPPRODUCTICON"       Value="MVTCIcon.ico" />
-    <Property Id="ARPURLINFOABOUT"      Value="https://profile.m14r41.in" />
-    <Property Id="ARPURLUPDATEINFO"     Value="https://profile.m14r41.in" />
-    <Property Id="ARPHELPLINK"          Value="https://profile.m14r41.in" />
-    <!-- WixUI_InstallDir already sets ARPNOMODIFY / ARPNOREPAIR. -->
+    <Property Id="ARPPRODUCTICON"   Value="MVTCIcon.ico" />
+    <Property Id="ARPURLINFOABOUT"  Value="https://profile.m14r41.in" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://profile.m14r41.in" />
+    <Property Id="ARPHELPLINK"      Value="https://profile.m14r41.in" />
 
-    <!-- Dependency checks (ordered). This build ships SELF-CONTAINED .NET
-         binaries, so no .NET runtime is required on the target. The two
-         remaining checks are:
-            1. 64-bit Windows 10 / 11
-            2. Visual C++ 2015 to 2022 Redistributable (x64) for the
-               native DLLs (AppHelper.dll, MVTC.LegacyModule.dll).
-         On a failed check the installer opens your browser at the
-         official download URL and shows a clear error dialog. -->
-
-    <!-- (1) Windows 10 / 11 x64 -->
-    <Launch Condition="VersionNT64 &gt;= 603"
-            Message="MVTC requires 64-bit Windows 10 or Windows 11. This machine's Windows version is unsupported." />
-
-    <!-- (2) Visual C++ 2015 to 2022 Redistributable (x64) -->
-    <!-- The CRT installs this registry value on install; absence means not installed. -->
-    <Property Id="VCPP2022INSTALLED">
-      <RegistrySearch Id="VcppRuntime140Search"
-                      Root="HKLM"
-                      Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64"
-                      Name="Installed"
-                      Type="raw"
-                      Bitness="always64" />
-    </Property>
-    <!-- Belt-and-suspenders: also check for vcruntime140.dll in System32. -->
-    <Property Id="VCRUNTIME140FILE">
-      <DirectorySearch Id="System32Dir" Path="[System64Folder]">
-        <FileSearch Id="VcRuntime140File" Name="vcruntime140.dll" />
-      </DirectorySearch>
-    </Property>
-
-    <SetProperty Id="WixShellExecTarget"
-                 Value="https://aka.ms/vs/17/release/vc_redist.x64.exe"
-                 Before="MVTCOpenVcppDownload"
-                 Sequence="ui"
-                 Condition="NOT (Installed OR VCPP2022INSTALLED OR VCRUNTIME140FILE)" />
-    <CustomAction Id="MVTCOpenVcppDownload"
-                  DllEntry="WixShellExec"
-                  BinaryRef="Wix4UtilCA_X64"
-                  Execute="immediate"
-                  Return="ignore" />
-    <InstallUISequence>
-      <Custom Action="MVTCOpenVcppDownload"
-              Before="LaunchConditions"
-              Condition="NOT (Installed OR VCPP2022INSTALLED OR VCRUNTIME140FILE)" />
-    </InstallUISequence>
-    <Launch Condition="Installed OR VCPP2022INSTALLED OR VCRUNTIME140FILE"
-            Message="MVTC requires the Visual C++ 2015 to 2022 Redistributable (x64).&#13;&#10;&#13;&#10;Your browser has been opened to Microsoft's direct download page. Install vc_redist.x64.exe, then re-run this setup.&#13;&#10;&#13;&#10;Alternatively: winget install Microsoft.VCRedist.2015+.x64" />
+    <!-- OS check - arch-aware. x64 MSI requires 64-bit Windows; x86 MSI runs on both. -->
+    <Launch Condition="$(OsCondition)"
+            Message="MVTC requires Windows 10 or 11 ($(ArchSuffix))." />
 
     <!-- =========================  Directory layout  ========================= -->
-    <StandardDirectory Id="ProgramFiles64Folder">
+    <StandardDirectory Id="$(PFFolder)">
       <Directory Id="M14R41Dir" Name="M14R41 Labs">
         <Directory Id="INSTALLFOLDER" Name="MVTC" />
       </Directory>
@@ -116,11 +88,10 @@
                Guid="A1A1A1A1-FEED-FACE-BEEF-000000000002">
       <File Id="VaultSvcExe"
             Name="MVTCVaultSvc.exe"
-            Source="Payload\MVTCVaultSvc.exe"
+            Source="$(PayloadDir)\MVTCVaultSvc.exe"
             KeyPath="yes" />
       <!--
-        VULN: #2 - ImagePath left unquoted by design (StandardDirectory
-                   produces a path containing spaces).
+        VULN: #2 - Service ImagePath is unquoted by design (path contains spaces).
         VULN: #6 - Account=LocalSystem; the pipe handler never checks caller.
       -->
       <ServiceInstall Id="MVTCVaultSvcInstall"
@@ -146,6 +117,7 @@
       <RegistryValue Root="HKLM" Key="SOFTWARE\M14R41 Labs\MVTC" Name="EncKey"     Type="string" Value="D0NTUSETHISKEY00" KeyPath="yes" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\M14R41 Labs\MVTC" Name="DbPassword" Type="string" Value="sqlite_sa_2024" />
       <RegistryValue Root="HKLM" Key="SOFTWARE\M14R41 Labs\MVTC" Name="role"       Type="string" Value="user" />
+      <RegistryValue Root="HKLM" Key="SOFTWARE\M14R41 Labs\MVTC" Name="Arch"       Type="string" Value="$(ArchSuffix)" />
     </Component>
 
     <Component Id="RunKeyComponent" Directory="INSTALLFOLDER" Guid="A1A1A1A1-FEED-FACE-BEEF-000000000004">
@@ -197,11 +169,27 @@
                      KeyPath="yes" />
     </Component>
 
-    <!-- Just 3 files for the self-contained single-file build. -->
+    <!--
+      MVTC payload: self-contained single-file MVTC.exe + optional native DLLs.
+      Native components are gated by preprocessor vars that scripts\build.ps1
+      only defines when the matching DLL exists in Payload. On an x86 build
+      without MSVC 32-bit tools we just ship MVTC.exe alone and the dependent
+      challenges say they need the DLL.
+    -->
     <ComponentGroup Id="MVTCFiles" Directory="INSTALLFOLDER">
-      <Component Id="MvtcExe"       Guid="A1A1A1A1-FEED-FACE-BEEF-000000000010"><File Source="Payload\MVTC.exe"         KeyPath="yes" /></Component>
-      <Component Id="MvtcAppHelper" Guid="A1A1A1A1-FEED-FACE-BEEF-000000000014"><File Source="Payload\AppHelper.dll"   KeyPath="yes" /></Component>
-      <Component Id="MvtcLegacy"    Guid="A1A1A1A1-FEED-FACE-BEEF-000000000015"><File Source="Payload\MVTC.LegacyModule.dll" KeyPath="yes" /></Component>
+      <Component Id="MvtcExe" Guid="A1A1A1A1-FEED-FACE-BEEF-000000000010">
+        <File Source="$(PayloadDir)\MVTC.exe" KeyPath="yes" />
+      </Component>
+      <?ifdef IncludeAppHelper ?>
+      <Component Id="MvtcAppHelper" Guid="A1A1A1A1-FEED-FACE-BEEF-000000000014">
+        <File Source="$(PayloadDir)\AppHelper.dll" KeyPath="yes" />
+      </Component>
+      <?endif ?>
+      <?ifdef IncludeLegacy ?>
+      <Component Id="MvtcLegacy" Guid="A1A1A1A1-FEED-FACE-BEEF-000000000015">
+        <File Source="$(PayloadDir)\MVTC.LegacyModule.dll" KeyPath="yes" />
+      </Component>
+      <?endif ?>
     </ComponentGroup>
 
   </Package>

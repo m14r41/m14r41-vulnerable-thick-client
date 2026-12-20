@@ -12,18 +12,18 @@ MVTC is an intentionally vulnerable Windows thick-client application built as a 
 
 Three other accounts (`admin`, `auditor`, `svc_backup`) are seeded but their credentials are *not* published — discover them during the assessment.
 
-**Install options:**
+**Install options (v1.8.1 — latest):**
 
-| | MSI | Portable EXE |
-|---|---|---|
-| **Download** | **[MVTC-v1.7.4.msi](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.7.4/MVTC-v1.7.4.msi)** (101.6 MB) | **[MVTC-v1.8.exe](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8/MVTC-v1.8.exe)** (153.4 MB) |
-| Version | 1.7.4 (older release) | **1.8 (latest)** |
-| Install needed | Yes (to `Program Files`) | No, just run |
-| Vault service (`MVTCVaultSvc`) | Yes | No |
-| Admin rights required | Yes | No |
-| Challenges reachable | 50 (no #20 shellcode yet) | **All 51** |
+| Asset | Arch | Size | Install needed | Admin? | Challenges reachable |
+|---|---|---|---|---|---|
+| **[MVTC-v1.8.1-Setup-x64.msi](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8.1/MVTC-v1.8.1-Setup-x64.msi)** | x64 | 100.5 MB | Yes (to `Program Files`) | Yes | **All 51** |
+| **[MVTC-v1.8.1-Setup-x86.msi](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8.1/MVTC-v1.8.1-Setup-x86.msi)** | x86 | 94.4 MB | Yes (to `Program Files`) | Yes | **All 51** |
+| **[MVTC-v1.8.1-portable-win-x64.zip](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8.1/MVTC-v1.8.1-portable-win-x64.zip)** | x64 | 102.6 MB | No, just extract and run | No | 48 (excludes #6, #12, #37) |
+| **[MVTC-v1.8.1-portable-win-x86.zip](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8.1/MVTC-v1.8.1-portable-win-x86.zip)** | x86 | 96 MB | No, just extract and run | No | 48 (excludes #6, #12, #37) |
 
-Latest assets: [v1.8 release page](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/tag/v1.8) · older MSI on the [v1.7.4 release page](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/tag/v1.7.4).
+Both MSIs install the `MVTCVaultSvc` Windows service (LocalSystem). Portable builds skip the service, so challenges #6 (token misuse), #12 (TOCTOU) and #37 (insecure IPC) can't be exercised from them.
+
+Checksums: [checksums.sha256](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/download/v1.8.1/checksums.sha256) · all assets live on the [v1.8.1 release page](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/tag/v1.8.1) · older binaries: [v1.8](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/tag/v1.8) · [v1.7.4](https://github.com/m14r41/m14r41-vulnerable-thick-client/releases/tag/v1.7.4).
 
 ---
 
