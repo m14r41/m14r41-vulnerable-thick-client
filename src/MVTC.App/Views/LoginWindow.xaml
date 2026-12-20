@@ -264,7 +264,7 @@
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                         <TextBlock Text="M14R41 Vulnerable Thick Client" FontSize="16" FontWeight="Bold" Foreground="#FFE6F0"/>
-                                        <TextBlock Text="   v1.7" Margin="4,2,0,0" FontFamily="Consolas" FontSize="12" Opacity="0.6" Foreground="White" VerticalAlignment="Center"/>
+                                        <TextBlock Text="   v1.8.1" Margin="4,2,0,0" FontFamily="Consolas" FontSize="12" Opacity="0.6" Foreground="White" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </StackPanel>
                             </StackPanel>

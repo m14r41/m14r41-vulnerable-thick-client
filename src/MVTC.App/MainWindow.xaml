@@ -133,7 +133,7 @@
                     </Border>
                     <TextBlock Text="Vault Manager" FontSize="15" Margin="10,2,0,0" Foreground="{DynamicResource TextPrimaryBrush}" Opacity="0.85"/>
                     <Border CornerRadius="4" Padding="7,2" Margin="12,2,0,0" BorderBrush="{DynamicResource TitleAccentBrush}" BorderThickness="1" Background="{DynamicResource CardBgBrush}">
-                        <TextBlock Text="Enterprise  v1.7" FontSize="11" Foreground="{DynamicResource TextAccentBrush}" FontFamily="Consolas"/>
+                        <TextBlock Text="Enterprise  v1.8.1" FontSize="11" Foreground="{DynamicResource TextAccentBrush}" FontFamily="Consolas"/>
                     </Border>
                 </StackPanel>
                 <TextBox Grid.Column="1" x:Name="TopSearch"

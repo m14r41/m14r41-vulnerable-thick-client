@@ -4,9 +4,9 @@
     <Product>M14R41 Vulnerable Thick Client (MVTC)</Product>
     <Authors>Madhurendra Kumar (M14R41)</Authors>
     <Copyright>© 2026 Madhurendra Kumar (M14R41)</Copyright>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <Version>1.0.0</Version>
+    <AssemblyVersion>1.8.1.0</AssemblyVersion>
+    <FileVersion>1.8.1.0</FileVersion>
+    <Version>1.8.1</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

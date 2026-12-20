@@ -34,7 +34,7 @@
                         <TextBlock Text="All systems operational" Margin="6,0,0,0" FontSize="11" FontWeight="SemiBold" Foreground="#6EE7B7" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
-                <TextBlock Text="Rev 1.7.0"      Margin="20,0,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="Rev 1.8.1"      Margin="20,0,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                 <TextBlock Text="Fleet 127.0.0.1" Margin="16,0,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                 <TextBlock x:Name="SessionText" Text="Session: SESS_--------" Margin="16,0,0,0" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
             </StackPanel>
